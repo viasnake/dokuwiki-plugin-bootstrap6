@@ -1,0 +1,14 @@
+{
+  "name": "dokuwiki-plugin-bootstrap6",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Bootstrap 6 components, inline SVG icons, and migration CLI for DokuWiki",
+  "license": "Apache-2.0",
+  "scripts": {
+    "build": "node scripts/build-icons.mjs"
+  },
+  "devDependencies": {
+    "bootstrap-icons": "^1.13.1"
+  }
+}

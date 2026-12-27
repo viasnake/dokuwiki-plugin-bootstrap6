@@ -1,0 +1,15 @@
+[tools]
+node = "24"
+"http:php" = { version = "8.4.23", url = "https://dl.static-php.dev/static-php-cli/common/php-{{version}}-cli-linux-x86_64.tar.gz", bin = "php" }
+
+[tasks.build]
+description = "Copy MIT Bootstrap Icons SVGs into assets/icons/"
+run = "npm run build"
+
+[tasks.lint-php]
+description = "Syntax-check all PHP files in the plugin"
+run = "find . -maxdepth 3 -name '*.php' -not -path './node_modules/*' -print0 | xargs -0 -n1 php -l"
+
+[tasks.test]
+description = "Run automated syntax, renderer, and migration CLI tests"
+run = "php tests/run.php"
