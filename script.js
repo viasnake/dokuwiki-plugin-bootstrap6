@@ -248,10 +248,22 @@
     });
   }
 
+  function initStickyClose() {
+    document.querySelectorAll('.bs6-sticky-close').forEach(function (btn) {
+      if (btn.dataset.bs6StickyCloseBound === '1') return;
+      btn.dataset.bs6StickyCloseBound = '1';
+      btn.addEventListener('click', function () {
+        var panel = btn.closest('.bs6-sticky');
+        if (panel) panel.hidden = true;
+      });
+    });
+  }
+
   function initAll() {
     initTabs();
     initToasts();
     initCarousels();
+    initStickyClose();
   }
 
   if (document.readyState === 'loading') {

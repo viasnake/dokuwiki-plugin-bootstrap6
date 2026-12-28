@@ -46,7 +46,11 @@ class syntax_plugin_bootstrap6_sticky extends BaseSyntax
         }
 
         $styleAttr = !empty($styles) ? ' style="' . implode(';', $styles) . ';"' : '';
-        return '<div class="' . implode(' ', $classes) . '"' . $styleAttr . '>';
+        $html = '<div class="' . implode(' ', $classes) . '"' . $styleAttr . '>';
+        if ($isFloating && (!array_key_exists('dismissible', $attrs) || Attributes::flag($attrs, 'dismissible'))) {
+            $html .= '<button type="button" class="btn-close bs6-sticky-close" aria-label="Close"></button>';
+        }
+        return $html;
     }
 
     protected function renderClose(array $attrs = []): string

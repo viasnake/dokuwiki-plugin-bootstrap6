@@ -644,35 +644,77 @@ dialog.bs6-drawer .drawer-body > :last-child {
 
 .bs6-sticky-floating {
     position: static;
-    padding: 0.75rem 0.9rem;
+    padding: 0.65rem 0.75rem;
     border: 1px solid var(--bs-border-subtle, #e2e8f0);
     border-radius: var(--bs-radius-5, 0.5rem);
     background-color: var(--dw-card-bg, var(--bs-bg-body, #fff));
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    font-size: 0.84375rem;
+}
+
+.bs6-sticky-close {
+    position: absolute;
+    top: 0.5rem;
+    inset-inline-end: 0.5rem;
+    z-index: 2;
+    transform: scale(0.8);
+}
+
+.bs6-sticky-floating > :first-child {
+    margin-top: 0;
 }
 
 .bs6-sticky-floating > :last-child {
     margin-bottom: 0;
 }
 
+.bs6-sticky-floating .bs6-accordion {
+    margin-block: 0.5rem 0;
+}
+
+.bs6-sticky-floating .accordion-button,
+.bs6-sticky-floating .accordion-body {
+    padding: 0.45rem 0.55rem;
+    font-size: 0.8125rem;
+}
+
+.bs6-sticky-floating div.table {
+    margin-block: 0;
+    overflow-x: auto;
+}
+
+.bs6-sticky-floating table.inline {
+    width: 100%;
+    table-layout: fixed;
+    margin: 0;
+}
+
 .bs6-sticky-floating table.inline th,
 .bs6-sticky-floating table.inline td {
-    padding: 0.25rem 0.4rem;
-    font-size: 0.8125rem;
+    padding: 0.2rem 0.1rem;
+    font-size: 0.75rem;
     text-align: center;
 }
 
 @media (min-width: 1200px) {
     .bs6-sticky-floating {
         position: fixed;
-        top: var(--bs6-sticky-top, auto);
+        top: var(--bs6-sticky-top, 5.5rem);
         bottom: var(--bs6-sticky-bottom, auto);
-        right: var(--bs6-sticky-right, auto);
+        right: 0.75rem;
         left: var(--bs6-sticky-left, auto);
         z-index: 1020;
-        max-width: 20rem;
-        max-height: calc(100vh - 6rem);
+        width: 13.5rem;
+        max-width: calc(100vw - 2rem);
+        max-height: calc(100vh - 7rem);
         overflow-y: auto;
         margin-block: 0;
+    }
+}
+
+@media (min-width: 1680px) {
+    .bs6-sticky-floating {
+        right: var(--bs6-sticky-right, 1.5rem);
+        width: 16.5rem;
     }
 }

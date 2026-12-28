@@ -131,9 +131,14 @@ final class Migrator
         ) ?? $source;
 
         // 1b. Convert legacy <panel> children inside <accordion>...</accordion> -> <item>
+        // Also strip empty `<panel ...></panel>` hacks used in BS3 to force open state.
         $work = preg_replace_callback(
             '/<accordion\b[^>]*>.*?<\/accordion>/is',
             static function (array $m) use (&$changes): string {
+                $emptyCount = 0;
+                $inner = preg_replace('/<panel\b[^>]*>\s*<\/panel\s*>/i', '', $m[0], -1, $emptyCount) ?? $m[0];
+                $changes += $emptyCount;
+
                 $inner = preg_replace_callback(
                     '/<panel(\b[^>]*)>/i',
                     static function (array $pm) use (&$changes): string {
@@ -142,8 +147,8 @@ final class Migrator
                         $changes++;
                         return '<item' . ($normalized !== '' ? ' ' . $normalized : '') . '>';
                     },
-                    $m[0]
-                ) ?? $m[0];
+                    $inner
+                ) ?? $inner;
                 $closeCount = 0;
                 $inner = preg_replace('/<\/panel\s*>/i', '</item>', $inner, -1, $closeCount) ?? $inner;
                 $changes += $closeCount;
@@ -151,6 +156,11 @@ final class Migrator
             },
             $work
         ) ?? $work;
+
+        // 1c. Trim accidental blank lines right inside inline <badge> tags (prevents DokuWiki paragraph split)
+        $badgeTrimCount = 0;
+        $work = preg_replace('/<badge(\b[^>]*)>\s*\n\s*/i', '<badge$1>', $work, -1, $badgeTrimCount) ?? $work;
+        $changes += $badgeTrimCount;
 
         // 2. Rename simple container tags + normalize attributes (`type=` -> `theme=`, `dismiss="true"` -> `dismissible`)
         $tagRenames = [
