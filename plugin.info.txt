@@ -1,6 +1,6 @@
 base     bootstrap6
 author   viasnake
-email    
+email    admin@viasnake.com
 date     2026-12-28
 name     Bootstrap 6 Plugin
 desc     HTML-like Bootstrap 6 components, inline Bootstrap Icons SVG, and migration CLI for DokuWiki.
