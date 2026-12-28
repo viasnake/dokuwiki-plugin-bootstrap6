@@ -130,6 +130,28 @@ final class Migrator
             $source
         ) ?? $source;
 
+        // 1b. Convert legacy <panel> children inside <accordion>...</accordion> -> <item>
+        $work = preg_replace_callback(
+            '/<accordion\b[^>]*>.*?<\/accordion>/is',
+            static function (array $m) use (&$changes): string {
+                $inner = preg_replace_callback(
+                    '/<panel(\b[^>]*)>/i',
+                    static function (array $pm) use (&$changes): string {
+                        $attrs = Attributes::parse('<panel' . $pm[1] . '>');
+                        $normalized = self::normalizeTagAttributes('panel', 'item', $attrs);
+                        $changes++;
+                        return '<item' . ($normalized !== '' ? ' ' . $normalized : '') . '>';
+                    },
+                    $m[0]
+                ) ?? $m[0];
+                $closeCount = 0;
+                $inner = preg_replace('/<\/panel\s*>/i', '</item>', $inner, -1, $closeCount) ?? $inner;
+                $changes += $closeCount;
+                return $inner;
+            },
+            $work
+        ) ?? $work;
+
         // 2. Rename simple container tags + normalize attributes (`type=` -> `theme=`, `dismiss="true"` -> `dismissible`)
         $tagRenames = [
             'alert'     => 'alert',
@@ -282,6 +304,10 @@ final class Migrator
                 if (Attributes::flag(['showvalue' => $val], 'showvalue') && isset($attrs['value'])) {
                     $out['label'] = (string) $attrs['value'] . '%';
                 }
+                continue;
+            }
+            if ($oldTag === 'tooltip' && $key === 'title' && !isset($attrs['text'])) {
+                $out['text'] = $val;
                 continue;
             }
             if ($key === 'theme') {

@@ -195,6 +195,9 @@ namespace {
     $textOut = renderPair(new syntax_plugin_bootstrap6_text(), '<text theme="warning" size="lead">', 'Lead text');
     check(str_contains($textOut, 'bs6-text-warning bs6-text-lead'), '<text> renders themed lead text');
 
+    $textSizedOut = renderPair(new syntax_plugin_bootstrap6_text(), '<text theme="warning" size="30px" background="primary">', 'Big');
+    check(str_contains($textSizedOut, 'bs6-text-bg-primary bs6-text-warning') && str_contains($textSizedOut, 'font-size:30px;'), '<text> renders CSS length size and background theme');
+
     $listOut = renderPair(new syntax_plugin_bootstrap6_list(), '<list flush numbered>', 'Items');
     check(str_contains($listOut, 'bs6-list-group bs6-list-flush bs6-list-numbered'), '<list> renders BS6 list group wrapper');
 
@@ -220,6 +223,14 @@ Body text with <label type="success">OK</label>
 <modal title="Old Modal">Modal body</modal>
 <progress><bar value="60" type="success" showvalue="true" /></progress>
 
+<accordion>
+<panel title="Enchant 1">Effect 1</panel>
+<panel title="Enchant 2">Effect 2</panel>
+</accordion>
+<tooltip title="Damage boost">Sharpness</tooltip>
+<text type="warning" size="30px" background="primary">Big</text>
+<carousel><slide>One</slide><slide>Two</slide></carousel>
+
 <code html>
 <panel type="danger">Do not touch code blocks {{fa>home}}</panel>
 </code>
@@ -239,6 +250,10 @@ WIKI;
     check(str_contains($mig['text'], '<callout>Note inside well</callout>'), 'Migrator converts <well> -> <callout>');
     check(str_contains($mig['text'], '<dialog title="Old Modal">Modal body</dialog>'), 'Migrator converts <modal> -> <dialog>');
     check(str_contains($mig['text'], '<progress value="60" theme="success" label="60%" />'), 'Migrator flattens <progress><bar .../></progress>');
+    check(str_contains($mig['text'], '<item title="Enchant 1">Effect 1</item>') && str_contains($mig['text'], '<item title="Enchant 2">Effect 2</item>'), 'Migrator converts <panel> inside <accordion> -> <item>');
+    check(str_contains($mig['text'], '<tooltip text="Damage boost">Sharpness</tooltip>'), 'Migrator normalizes <tooltip title=...> -> text=');
+    check(str_contains($mig['text'], '<text theme="warning" size="30px" background="primary">Big</text>'), 'Migrator preserves <text> CSS size and background');
+    check(str_contains($mig['text'], "One\n\n----\n\nTwo"), 'Migrator flattens <slide> into ---- separators');
     check(str_contains($mig['text'], '<panel type="danger">Do not touch code blocks {{fa>home}}</panel>'), 'Migrator preserves <code> blocks verbatim');
     check(count($mig['warnings']) === 2, 'Migrator reports warnings for <affix> and unmapped icon');
 
