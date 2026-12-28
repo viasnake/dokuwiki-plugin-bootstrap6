@@ -106,7 +106,7 @@ final class Migrator
     ];
 
     /** Legacy tags that require manual review */
-    private const MANUAL_REVIEW_TAGS = ['affix', 'thumbnail', 'nav', 'pills'];
+    private const MANUAL_REVIEW_TAGS = ['thumbnail', 'nav', 'pills'];
 
     /**
      * Convert legacy `bootswrapper` and `icons` syntax in a single wiki page.
@@ -173,6 +173,7 @@ final class Migrator
             'tooltip'   => 'tooltip',
             'popover'   => 'popover',
             'carousel'  => 'carousel',
+            'affix'     => 'sticky',
         ];
 
         foreach ($tagRenames as $old => $new) {
@@ -308,6 +309,30 @@ final class Migrator
             }
             if ($oldTag === 'tooltip' && $key === 'title' && !isset($attrs['text'])) {
                 $out['text'] = $val;
+                continue;
+            }
+            if ($oldTag === 'affix') {
+                if ($key === 'position-top' || ($key === 'offset-top' && !isset($attrs['position-top']))) {
+                    $len = Attributes::cssLength((string) $val);
+                    if ($len !== '') {
+                        $out['top'] = $len;
+                    }
+                } elseif ($key === 'position-bottom' || ($key === 'offset-bottom' && !isset($attrs['position-bottom']))) {
+                    $len = Attributes::cssLength((string) $val);
+                    if ($len !== '') {
+                        $out['bottom'] = $len;
+                    }
+                } elseif ($key === 'position-right') {
+                    $len = Attributes::cssLength((string) $val);
+                    if ($len !== '') {
+                        $out['right'] = $len;
+                    }
+                } elseif ($key === 'position-left') {
+                    $len = Attributes::cssLength((string) $val);
+                    if ($len !== '') {
+                        $out['left'] = $len;
+                    }
+                }
                 continue;
             }
             if ($key === 'theme') {

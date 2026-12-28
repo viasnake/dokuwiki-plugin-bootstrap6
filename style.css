@@ -633,3 +633,46 @@ dialog.bs6-drawer .drawer-body > :last-child {
     color: var(--bs-primary-fg, #4f46e5);
     flex-shrink: 0;
 }
+
+/* Sticky / Floating panel (modern replacement for legacy <affix>) */
+.bs6-sticky {
+    position: sticky;
+    top: var(--bs6-sticky-top, 5rem);
+    z-index: 1010;
+    margin-block: 1rem;
+}
+
+.bs6-sticky-floating {
+    position: static;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid var(--bs-border-subtle, #e2e8f0);
+    border-radius: var(--bs-radius-5, 0.5rem);
+    background-color: var(--dw-card-bg, var(--bs-bg-body, #fff));
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+}
+
+.bs6-sticky-floating > :last-child {
+    margin-bottom: 0;
+}
+
+.bs6-sticky-floating table.inline th,
+.bs6-sticky-floating table.inline td {
+    padding: 0.25rem 0.4rem;
+    font-size: 0.8125rem;
+    text-align: center;
+}
+
+@media (min-width: 1200px) {
+    .bs6-sticky-floating {
+        position: fixed;
+        top: var(--bs6-sticky-top, auto);
+        bottom: var(--bs6-sticky-bottom, auto);
+        right: var(--bs6-sticky-right, auto);
+        left: var(--bs6-sticky-left, auto);
+        z-index: 1020;
+        max-width: 20rem;
+        max-height: calc(100vh - 6rem);
+        overflow-y: auto;
+        margin-block: 0;
+    }
+}

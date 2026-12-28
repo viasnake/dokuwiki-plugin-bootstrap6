@@ -51,6 +51,7 @@ All components use HTML-like tags with consistent `theme` (`primary`, `secondary
 
 <tooltip text="Helpful hint">Hover me</tooltip>
 <popover title="More info" content="Popover explanation">Click me</popover>
+<sticky top="5rem" right="1.5rem">Floating shortcut panel</sticky>
 <text theme="warning" size="lead">Lead text</text>
 <list numbered>
   - First item

@@ -201,6 +201,14 @@ namespace {
     $listOut = renderPair(new syntax_plugin_bootstrap6_list(), '<list flush numbered>', 'Items');
     check(str_contains($listOut, 'bs6-list-group bs6-list-flush bs6-list-numbered'), '<list> renders BS6 list group wrapper');
 
+    $stickyOut = renderPair(new syntax_plugin_bootstrap6_sticky(), '<sticky top="100px" right="24px">', 'Shortcut');
+    check(
+        str_contains($stickyOut, 'bs6-sticky bs6-sticky-floating')
+        && str_contains($stickyOut, '--bs6-sticky-top:100px')
+        && str_contains($stickyOut, '--bs6-sticky-right:24px'),
+        '<sticky> renders floating CSS sticky panel'
+    );
+
     // XSS escaping check
     $xssOut = renderPair(new syntax_plugin_bootstrap6_card(), '<card title="<script>alert(1)</script>">', 'Safe');
     check(!str_contains($xssOut, '<script>alert(1)</script>') && str_contains($xssOut, '&lt;script&gt;'), '<card> escapes XSS in title attribute');
@@ -235,7 +243,8 @@ Body text with <label type="success">OK</label>
 <panel type="danger">Do not touch code blocks {{fa>home}}</panel>
 </code>
 
-<affix>Legacy affix</affix>
+<affix offset-top="50" position-top="100" position-right="100">Legacy affix</affix>
+<thumbnail>Legacy thumbnail</thumbnail>
 {{fa>nonexistent-xyz-icon}}
 WIKI;
 
@@ -255,7 +264,8 @@ WIKI;
     check(str_contains($mig['text'], '<text theme="warning" size="30px" background="primary">Big</text>'), 'Migrator preserves <text> CSS size and background');
     check(str_contains($mig['text'], "One\n\n----\n\nTwo"), 'Migrator flattens <slide> into ---- separators');
     check(str_contains($mig['text'], '<panel type="danger">Do not touch code blocks {{fa>home}}</panel>'), 'Migrator preserves <code> blocks verbatim');
-    check(count($mig['warnings']) === 2, 'Migrator reports warnings for <affix> and unmapped icon');
+    check(str_contains($mig['text'], '<sticky top="100px" right="100px">Legacy affix</sticky>'), 'Migrator converts <affix> -> <sticky>');
+    check(count($mig['warnings']) === 2, 'Migrator reports warnings for <thumbnail> and unmapped icon');
 
     echo "Passed: {$passes}, Failed: " . count($failures) . "\n";
     exit(count($failures) === 0 ? 0 : 1);
