@@ -84,11 +84,18 @@ abstract class BaseSyntax extends SyntaxPlugin
 
     public function render($format, \Doku_Renderer $renderer, $data): bool
     {
+        [$state, $payload] = $data;
+
+        if ($format === 'metadata') {
+            if ($state === DOKU_LEXER_UNMATCHED && method_exists($renderer, 'cdata')) {
+                $renderer->cdata((string) $payload);
+            }
+            return true;
+        }
+
         if ($format !== 'xhtml') {
             return false;
         }
-
-        [$state, $payload] = $data;
 
         if ($state === DOKU_LEXER_SPECIAL) {
             $renderer->doc .= $this->renderSpecial(is_array($payload) ? $payload : []);
