@@ -36,9 +36,14 @@ namespace {
         class Doku_Renderer
         {
             public string $doc = '';
+            public string $metaText = '';
             public function _xmlEntities(string $s): string
             {
                 return htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+            }
+            public function cdata(string $s): void
+            {
+                $this->metaText .= $s;
             }
         }
     }
@@ -212,6 +217,32 @@ namespace {
     // XSS escaping check
     $xssOut = renderPair(new syntax_plugin_bootstrap6_card(), '<card title="<script>alert(1)</script>">', 'Safe');
     check(!str_contains($xssOut, '<script>alert(1)</script>') && str_contains($xssOut, '&lt;script&gt;'), '<card> escapes XSS in title attribute');
+
+    // Metadata rendering (preserves inner plain text for DokuWiki abstracts & RSS)
+    $metaHandler = new Doku_Handler();
+    $metaRenderer = new Doku_Renderer();
+    $alertPlugin = new syntax_plugin_bootstrap6_alert();
+    $alertPlugin->render('metadata', $metaRenderer, $alertPlugin->handle('<alert theme="info">', DOKU_LEXER_ENTER, 0, $metaHandler));
+    $alertPlugin->render('metadata', $metaRenderer, $alertPlugin->handle('Important abstract text', DOKU_LEXER_UNMATCHED, 0, $metaHandler));
+    $alertPlugin->render('metadata', $metaRenderer, $alertPlugin->handle('', DOKU_LEXER_EXIT, 0, $metaHandler));
+    check($metaRenderer->metaText === 'Important abstract text', 'BaseSyntax forwards unmatched text to metadata renderer');
+
+    // Edge cases: icon-only callout, subtitle-only card, secondary card, click-toggle popover, low-pct progress label, same bg/theme text, dismissible sticky
+    $calloutIconOnly = renderPair(new syntax_plugin_bootstrap6_callout(), '<callout theme="success" icon="check-circle">', 'No title');
+    check(str_contains($calloutIconOnly, 'bs6-callout-has-icon') && str_contains($calloutIconOnly, '<svg'), '<callout> renders icon even when title is omitted');
+
+    $cardSubOnly = renderPair(new syntax_plugin_bootstrap6_card(), '<card subtitle="Sub only" theme="secondary">', 'Body');
+    check(str_contains($cardSubOnly, 'bs6-card-secondary') && str_contains($cardSubOnly, 'bs6-card-subtitle">Sub only'), '<card> renders subtitle without title and supports secondary theme');
+
+    check(str_contains($popoverOut, 'data-bs-trigger="click"'), '<popover> uses click trigger for clean toggle');
+
+    $progLowOut = renderVoid(new syntax_plugin_bootstrap6_progress(), '<progress value="5" theme="info" label="5% Complete" />');
+    check(str_contains($progLowOut, 'bs6-progress-label" aria-hidden="true">5% Complete'), '<progress> uses unclipped overlay label for low percentages');
+
+    $textSameOut = renderPair(new syntax_plugin_bootstrap6_text(), '<text theme="primary" background="primary">', 'Readable');
+    check(str_contains($textSameOut, 'bs6-text-bg-primary') && !str_contains($textSameOut, 'bs6-text-primary'), '<text> drops redundant foreground class when theme matches background');
+
+    check(str_contains($stickyOut, 'bs6-sticky-dismissible'), '<sticky> adds dismissible class when close button is rendered');
 
     // -----------------------------------------------------------------------
     // 4. Migrator (legacy bootswrapper + icons -> BS6 HTML-like syntax)
