@@ -1,6 +1,6 @@
 {
   "name": "dokuwiki-plugin-bootstrap6",
-  "version": "0.1.0",
+  "version": "0.1.4",
   "private": true,
   "type": "module",
   "description": "Bootstrap 6 components, inline SVG icons, and migration CLI for DokuWiki",
