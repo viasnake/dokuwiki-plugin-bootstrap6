@@ -23,10 +23,17 @@ class syntax_plugin_bootstrap6_callout extends BaseSyntax
         $title = Attributes::str($attrs, 'title');
         $icon  = Attributes::str($attrs, 'icon');
 
-        $html = '<div class="bs6-callout bs6-callout-' . $theme . '">';
+        $classes = ['bs6-callout', 'bs6-callout-' . $theme];
+        $iconHtml = $icon !== '' ? IconLoader::render($icon, $title === '' ? $theme : '') : '';
+        if ($title === '' && $iconHtml !== '') {
+            $classes[] = 'bs6-callout-has-icon';
+        }
+
+        $html = '<div class="' . implode(' ', $classes) . '">';
         if ($title !== '') {
-            $iconHtml = $icon !== '' ? IconLoader::render($icon) : '';
             $html .= '<div class="bs6-callout-title">' . $iconHtml . '<span>' . self::esc($title) . '</span></div>';
+        } elseif ($iconHtml !== '') {
+            $html .= '<span class="bs6-callout-icon" aria-hidden="true">' . $iconHtml . '</span>';
         }
         $html .= '<div class="bs6-callout-body">';
         return $html;

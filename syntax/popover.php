@@ -27,7 +27,7 @@ class syntax_plugin_bootstrap6_popover extends BaseSyntax
         }
 
         return '<span class="bs6-popover-trigger" role="button" tabindex="0" data-bs-toggle="popover"'
-            . ' data-bs-trigger="click focus"'
+            . ' data-bs-trigger="click"'
             . ' data-bs-placement="' . $placement . '"'
             . ($title !== '' ? ' data-bs-title="' . self::esc($title) . '"' : '')
             . ' data-bs-content="' . self::esc($content) . '">';

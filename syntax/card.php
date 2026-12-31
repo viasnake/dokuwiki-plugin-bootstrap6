@@ -28,9 +28,11 @@ class syntax_plugin_bootstrap6_card extends BaseSyntax
         }
 
         $html = '<div class="' . implode(' ', $classes) . '">';
-        if ($title !== '') {
+        if ($title !== '' || $subtitle !== '') {
             $html .= '<div class="card-header bs6-card-header">';
-            $html .= '<div class="bs6-card-title">' . self::esc($title) . '</div>';
+            if ($title !== '') {
+                $html .= '<div class="bs6-card-title">' . self::esc($title) . '</div>';
+            }
             if ($subtitle !== '') {
                 $html .= '<div class="bs6-card-subtitle">' . self::esc($subtitle) . '</div>';
             }
