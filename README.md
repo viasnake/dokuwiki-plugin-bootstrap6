@@ -11,8 +11,7 @@ Designed as a companion to [dokuwiki-template-bootstrap6](https://github.com/via
 
 ## Installation
 
-1. Copy or extract this plugin into `lib/plugins/bootstrap6`.
-2. Bundled Bootstrap Icons SVGs (`assets/icons/`) are included; no build step is required on the server.
+Install via DokuWiki's **Extension Manager**, or download `dokuwiki-plugin-bootstrap6.zip` from [Releases](https://github.com/viasnake/dokuwiki-plugin-bootstrap6/releases/latest) and extract `bootstrap6/` into `lib/plugins/bootstrap6`. Bundled Bootstrap Icons SVGs (`assets/icons/`) are included; no build step is required on the server.
 
 ## Syntax
 

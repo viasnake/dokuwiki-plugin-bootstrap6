@@ -10,6 +10,10 @@ run = "npm run build"
 description = "Syntax-check all PHP files in the plugin"
 run = "find . -maxdepth 3 -name '*.php' -not -path './node_modules/*' -print0 | xargs -0 -n1 php -l"
 
+[tasks.package]
+description = "Build and package distributable dokuwiki-plugin-bootstrap6.zip"
+run = "npm run build && bash scripts/package.sh"
+
 [tasks.test]
 description = "Run automated syntax, renderer, and migration CLI tests"
 run = "php tests/run.php"
