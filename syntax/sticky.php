@@ -26,9 +26,13 @@ class syntax_plugin_bootstrap6_sticky extends BaseSyntax
         $left   = Attributes::cssLength(Attributes::str($attrs, 'left'));
 
         $isFloating = ($right !== '' || $left !== '' || $bottom !== '');
+        $isDismissible = $isFloating && (!array_key_exists('dismissible', $attrs) || Attributes::flag($attrs, 'dismissible'));
         $classes = ['bs6-sticky'];
         if ($isFloating) {
             $classes[] = 'bs6-sticky-floating';
+        }
+        if ($isDismissible) {
+            $classes[] = 'bs6-sticky-dismissible';
         }
 
         $styles = [];
@@ -47,7 +51,7 @@ class syntax_plugin_bootstrap6_sticky extends BaseSyntax
 
         $styleAttr = !empty($styles) ? ' style="' . implode(';', $styles) . ';"' : '';
         $html = '<div class="' . implode(' ', $classes) . '"' . $styleAttr . '>';
-        if ($isFloating && (!array_key_exists('dismissible', $attrs) || Attributes::flag($attrs, 'dismissible'))) {
+        if ($isDismissible) {
             $html .= '<button type="button" class="btn-close bs6-sticky-close" aria-label="Close"></button>';
         }
         return $html;

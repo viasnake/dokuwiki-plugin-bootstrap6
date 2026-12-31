@@ -60,12 +60,31 @@
 
         var btn = document.createElement('button');
         btn.type = 'button';
+        btn.id = paneId + '-tab';
         btn.className = 'nav-link dw-unstyled-btn';
         btn.setAttribute('role', 'tab');
         btn.setAttribute('aria-controls', paneId);
+        pane.setAttribute('aria-labelledby', btn.id);
         btn.textContent = title;
         btn.addEventListener('click', function () {
           activate(idx);
+        });
+        btn.addEventListener('keydown', function (event) {
+          var nextIdx = -1;
+          if (event.key === 'ArrowRight') {
+            nextIdx = (idx + 1) % panes.length;
+          } else if (event.key === 'ArrowLeft') {
+            nextIdx = (idx - 1 + panes.length) % panes.length;
+          } else if (event.key === 'Home') {
+            nextIdx = 0;
+          } else if (event.key === 'End') {
+            nextIdx = panes.length - 1;
+          }
+          if (nextIdx !== -1) {
+            event.preventDefault();
+            activate(nextIdx);
+            buttons[nextIdx].focus();
+          }
         });
 
         li.appendChild(btn);
@@ -248,6 +267,33 @@
     });
   }
 
+  function initPopoverDismiss() {
+    if (document.documentElement.dataset.bs6PopoverDismissBound === '1') return;
+    document.documentElement.dataset.bs6PopoverDismissBound = '1';
+
+    function hideAllExcept(keepTrigger) {
+      if (!window.DWBootstrap6 || !window.DWBootstrap6.Popover) return;
+      document.querySelectorAll('.bs6-popover-trigger[data-bs-toggle="popover"]').forEach(function (trigger) {
+        if (trigger === keepTrigger) return;
+        var instance = window.DWBootstrap6.Popover.getInstance(trigger);
+        if (instance) instance.hide();
+      });
+    }
+
+    document.addEventListener('click', function (event) {
+      var target = event.target instanceof Element ? event.target : null;
+      if (!target) return;
+      if (target.closest('.popover')) return;
+      hideAllExcept(target.closest('.bs6-popover-trigger[data-bs-toggle="popover"]'));
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') {
+        hideAllExcept(null);
+      }
+    });
+  }
+
   function initStickyClose() {
     document.querySelectorAll('.bs6-sticky-close').forEach(function (btn) {
       if (btn.dataset.bs6StickyCloseBound === '1') return;
@@ -257,13 +303,41 @@
         if (panel) panel.hidden = true;
       });
     });
+
+    // Avoid overlapping a visible right-side TOC rail on desktop when floating panels dock at the right edge
+    var toc = document.getElementById('dw__toc');
+    if (toc) {
+      var syncTocAvoidance = function () {
+        var tocHidden = document.documentElement.getAttribute('data-dw-toc-hidden') === '1';
+        document.querySelectorAll('.bs6-sticky-floating').forEach(function (panel) {
+          panel.classList.toggle('bs6-sticky-avoid-toc', !tocHidden);
+        });
+      };
+      syncTocAvoidance();
+      if (typeof MutationObserver !== 'undefined') {
+        new MutationObserver(syncTocAvoidance).observe(document.documentElement, {
+          attributes: true,
+          attributeFilter: ['data-dw-toc-hidden'],
+        });
+      }
+    }
+  }
+
+  function initPlainButtons() {
+    document.querySelectorAll('.bs6-btn-wrap').forEach(function (el) {
+      if (!el.querySelector('a')) {
+        el.classList.add('bs6-btn-self');
+      }
+    });
   }
 
   function initAll() {
     initTabs();
     initToasts();
     initCarousels();
+    initPopoverDismiss();
     initStickyClose();
+    initPlainButtons();
   }
 
   if (document.readyState === 'loading') {

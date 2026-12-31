@@ -30,7 +30,7 @@ class syntax_plugin_bootstrap6_text extends BaseSyntax
         if ($bg !== '') {
             $classes[] = 'bs6-text-bg-' . $bg;
         }
-        if ($theme !== '') {
+        if ($theme !== '' && $theme !== $bg) {
             $classes[] = 'bs6-text-' . $theme;
         }
 

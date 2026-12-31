@@ -38,11 +38,14 @@ class syntax_plugin_bootstrap6_progress extends BaseSyntax
         }
 
         $ariaLabel = $label !== '' ? self::esc($label) : ($pct . '%');
+        $useOverlayLabel = ($label !== '' && $pct < 15.0);
 
         return '<div class="progress bs6-progress" role="progressbar" aria-label="' . $ariaLabel
             . '" aria-valuenow="' . $val . '" aria-valuemin="0" aria-valuemax="' . $max . '">'
             . '<div class="' . implode(' ', $barClasses) . '" style="width:' . $pct . '%">'
-            . ($label !== '' ? self::esc($label) : '')
-            . '</div></div>';
+            . (!$useOverlayLabel && $label !== '' ? self::esc($label) : '')
+            . '</div>'
+            . ($useOverlayLabel ? '<span class="bs6-progress-label" aria-hidden="true">' . self::esc($label) . '</span>' : '')
+            . '</div>';
     }
 }
